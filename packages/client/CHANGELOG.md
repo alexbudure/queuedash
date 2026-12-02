@@ -1,5 +1,11 @@
 # @queuedash/client
 
+## 4.2.2
+
+### Patch Changes
+
+- [#122](https://github.com/alexbudure/queuedash/pull/122) [`0e1eba8`](https://github.com/alexbudure/queuedash/commit/0e1eba8f11d0df14b551d6d2bf1a7b55c9c9faf0) Thanks [@erzaehlsalex](https://github.com/erzaehlsalex)! - Dark mode works again ([#121](https://github.com/alexbudure/queuedash/issues/121)). Since 4.2.1, most dark styles missed the scope prefix, so the light ones won and dark text landed on dark surfaces.
+
 ## 4.2.1
 
 ### Patch Changes
