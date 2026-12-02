@@ -104,9 +104,12 @@ const unwrapWhereAroundParentSelector = (selector) => {
 };
 
 const scopeSelector = (selector) => {
-  if (!selector || selector.includes(scopedRootSelector)) return selector;
+  if (!selector || selector.startsWith(scopedRootSelector)) return selector;
 
-  if (selector.includes(rootSelector)) {
+  // Only a leading root scopes the rule. Tailwind also puts the root inside the
+  // zero-specificity `:where()` of every dark variant, and those rules still
+  // need the prefix to beat the light ones.
+  if (selector.startsWith(rootSelector)) {
     return selector.replaceAll(rootSelector, scopedRootSelector);
   }
 
