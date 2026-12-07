@@ -78,6 +78,7 @@ API beneath `/queuedash/trpc`.
 | Fastify               | `fastifyQueuedashPlugin`                    | [Source](https://github.com/alexbudure/queuedash/tree/main/examples/with-fastify)        |
 | Hono                  | `createHonoAdapter({ baseUrl, ctx })`       | [Source](https://github.com/alexbudure/queuedash/tree/main/examples/with-hono)           |
 | Elysia / Bun          | `queuedash({ baseUrl, ctx })`               | [Source](https://github.com/alexbudure/queuedash/tree/main/examples/with-elysia-and-bun) |
+| Any Fetch API runtime | `createQueuedashFetchHandler`               |                                                                                          |
 | Next.js / custom tRPC | `appRouter`                                 | [Source](https://github.com/alexbudure/queuedash/tree/main/examples/with-next)           |
 
 Fastify is registered as a plugin:
@@ -123,6 +124,19 @@ const app = new Elysia().use(
 );
 ```
 
+Any other framework can call the Fetch API handler the Hono and Elysia
+adapters use. It takes a `Request` for any path beneath `baseUrl` and returns
+the `Response`, with the same authentication, API, and dashboard page:
+
+```typescript
+import { createQueuedashFetchHandler } from "@queuedash/api";
+
+const handle = createQueuedashFetchHandler({ baseUrl: "/queuedash", ctx });
+
+// In your route for /queuedash and /queuedash/*:
+const response = await handle(request);
+```
+
 For Next.js or another tRPC-compatible runtime, mount the exported `appRouter`
 and render [`@queuedash/ui`](https://www.npmjs.com/package/@queuedash/ui)
 separately. In Next.js, add `@queuedash/api` to `serverExternalPackages`: it
@@ -137,6 +151,28 @@ handler, such as a Next.js route, call `rejectNonJsonPost(request)` first: it
 returns that `415` response, or `undefined` when the request can go on to tRPC.
 The Queuedash UI also requests tRPC data with `cache: "no-store"`, but only the
 server response header protects data from shared intermediary caches.
+
+### Content Security Policy
+
+The dashboard page loads its client and styles from unpkg and starts them with
+an inline script. To keep a nonce-based policy, pass the nonce your app sent in
+the response's policy to the Fetch API handler, which puts it on the page's
+script and style tags:
+
+```typescript
+const response = await handle(request, { nonce });
+```
+
+The dashboard also adds styles while it runs that don't carry the nonce, so
+`style-src` still needs `'unsafe-inline'`.
+
+To load the assets from your own domain instead of unpkg, give any adapter an
+`assetBaseUrl`. The page then loads
+`<assetBaseUrl>/@queuedash/client@<version>/dist/main.mjs` and
+`<assetBaseUrl>/@queuedash/ui@<version>/dist/styles.css`, so serve the
+`@queuedash/client` and `@queuedash/ui` packages at those paths, with the
+styles' `fonts` folder next to `styles.css`. Another npm CDN, such as
+`https://cdn.jsdelivr.net/npm`, works as it is.
 
 ## Authentication
 

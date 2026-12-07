@@ -20,7 +20,7 @@ import {
   resolveQueuedashRequest,
   validateQueuedashAuthOptions,
 } from "./auth";
-import { createQueuedashHtml } from "./utils";
+import { createQueuedashHtml, type QueuedashHtmlOptions } from "./utils";
 
 export type FastifyQueuedashHooksOptions = Partial<{
   onRequest?: onRequestHookHandler;
@@ -42,11 +42,13 @@ export function fastifyQueuedashPlugin(
     ctx,
     uiHooks,
     auth,
+    assetBaseUrl,
   }: {
     ctx: Context;
     baseUrl: string;
     uiHooks?: FastifyQueuedashHooksOptions;
     auth?: QueuedashAuthOptions;
+    assetBaseUrl?: QueuedashHtmlOptions["assetBaseUrl"];
   },
   done: (error?: Error) => void,
 ): void {
@@ -103,6 +105,7 @@ export function fastifyQueuedashPlugin(
           mountPath,
           ctx.ui,
           authMode === "session" ? { baseUrl: `${mountPath}/auth` } : undefined,
+          { assetBaseUrl },
         ),
       );
   };

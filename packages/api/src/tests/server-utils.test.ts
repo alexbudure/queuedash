@@ -1,9 +1,14 @@
 import { describe, expect, test } from "vitest";
 
+import { version } from "../../package.json";
+import * as api from "../main";
 import {
   createQueuedashFetchHandler,
   createQueuedashHtml,
 } from "../server-adapters/utils";
+
+const scriptAndStyleTags = (html: string) =>
+  html.match(/<(script|style|link\s+data-queuedash-styles)\b[^>]*>/g) ?? [];
 
 describe("createQueuedashHtml", () => {
   test("includes server-provided UI configuration in the bootstrap", () => {
@@ -67,6 +72,51 @@ describe("createQueuedashHtml", () => {
     );
     expect(html).not.toContain("data:image/svg+xml");
   });
+
+  test("loads the client and styles from unpkg without a nonce by default", () => {
+    const html = createQueuedashHtml("/queuedash");
+    expect(html).toContain(
+      `href="https://unpkg.com/@queuedash/ui@${version}/dist/styles.css"`,
+    );
+    expect(html).toContain(
+      `src="https://unpkg.com/@queuedash/client@${version}/dist/main.mjs"`,
+    );
+    expect(html).not.toContain("nonce");
+  });
+
+  test("puts the nonce on every script and style tag", () => {
+    const tags = scriptAndStyleTags(
+      createQueuedashHtml("/queuedash", undefined, undefined, {
+        nonce: "abc123",
+      }),
+    );
+
+    expect(tags).toHaveLength(4);
+    for (const tag of tags) expect(tag).toContain('nonce="abc123"');
+  });
+
+  test("loads the client and styles from the asset base URL", () => {
+    const html = createQueuedashHtml("/queuedash", undefined, undefined, {
+      assetBaseUrl: "/assets/",
+    });
+    expect(html).toContain(
+      `href="/assets/@queuedash/ui@${version}/dist/styles.css"`,
+    );
+    expect(html).toContain(
+      `src="/assets/@queuedash/client@${version}/dist/main.mjs"`,
+    );
+    expect(html).not.toContain("unpkg.com");
+  });
+
+  test("escapes the nonce and asset base URL", () => {
+    const html = createQueuedashHtml("/queuedash", undefined, undefined, {
+      assetBaseUrl: '"><script>alert(1)</script>',
+      nonce: '"><script>alert(1)</script>',
+    });
+    expect(scriptAndStyleTags(html)).toHaveLength(4);
+    expect(html).not.toContain('"><script>alert(1)');
+    expect(html).toContain('nonce="&quot;&gt;&lt;script&gt;');
+  });
 });
 
 describe("createQueuedashFetchHandler", () => {
@@ -94,5 +144,30 @@ describe("createQueuedashFetchHandler", () => {
 
     expect((await handle(request("/queuedash/settings"))).status).toBe(200);
     expect((await handle(request("/queuedash/auth/session"))).status).toBe(404);
+  });
+
+  test("is exported from the package entry", () => {
+    expect(api.createQueuedashFetchHandler).toBe(createQueuedashFetchHandler);
+  });
+
+  test("serves the page with the asset base URL and each request's nonce", async () => {
+    const handle = createQueuedashFetchHandler({
+      baseUrl: "/queuedash",
+      ctx: { queues: [] },
+      assetBaseUrl: "/assets",
+    });
+
+    const first = await (
+      await handle(request("/queuedash"), { nonce: "first" })
+    ).text();
+    const second = await (
+      await handle(request("/queuedash"), { nonce: "second" })
+    ).text();
+
+    expect(first).toContain(
+      `src="/assets/@queuedash/client@${version}/dist/main.mjs" nonce="first"`,
+    );
+    expect(second).toContain('nonce="second"');
+    expect(second).not.toContain('nonce="first"');
   });
 });

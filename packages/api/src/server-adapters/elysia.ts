@@ -3,18 +3,28 @@ import { Elysia } from "elysia";
 import { closeQueuedashContext } from "../queue-registry";
 import type { Context } from "../routers/_app";
 import type { QueuedashAuthOptions } from "./auth";
-import { createQueuedashFetchHandler } from "./utils";
+import {
+  createQueuedashFetchHandler,
+  type QueuedashHtmlOptions,
+} from "./utils";
 
 export function queuedash({
   baseUrl,
   ctx,
   auth,
+  assetBaseUrl,
 }: {
   ctx: Context;
   baseUrl: string;
   auth?: QueuedashAuthOptions;
+  assetBaseUrl?: QueuedashHtmlOptions["assetBaseUrl"];
 }): Elysia {
-  const handle = createQueuedashFetchHandler({ auth, baseUrl, ctx });
+  const handle = createQueuedashFetchHandler({
+    auth,
+    baseUrl,
+    ctx,
+    assetBaseUrl,
+  });
 
   return new Elysia({
     name: "queuedash",
