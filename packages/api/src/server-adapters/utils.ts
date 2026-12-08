@@ -13,6 +13,25 @@ import {
 import { QUEUEDASH_FAVICON } from "./favicon";
 
 const DEFAULT_PRODUCT_NAME = "Queuedash";
+const DEFAULT_ASSET_BASE_URL = "https://unpkg.com";
+
+export type QueuedashHtmlOptions = {
+  /**
+   * Where the page loads the dashboard's client and styles from: an npm CDN,
+   * or a path where your app serves the packages in the same layout, at
+   * `<assetBaseUrl>/@queuedash/client@<version>/dist/main.mjs` and
+   * `<assetBaseUrl>/@queuedash/ui@<version>/dist/styles.css`, with the
+   * styles' `fonts` folder next to `styles.css`. Defaults to `https://unpkg.com`.
+   */
+  assetBaseUrl?: string;
+  /**
+   * A Content-Security-Policy nonce for the page's script and style tags.
+   * Use the nonce your app sent in this response's policy. The dashboard
+   * adds styles while it runs that don't carry it, so `style-src` still needs
+   * `'unsafe-inline'`.
+   */
+  nonce?: string;
+};
 
 const escapeHtml = (value: string): string =>
   value
@@ -34,12 +53,16 @@ export const createQueuedashHtml = (
   baseUrl: string,
   ui?: QueuedashUiConfig,
   auth?: QueuedashPublicAuthConfig,
-) => /* HTML */ `<!DOCTYPE html>
+  { assetBaseUrl = DEFAULT_ASSET_BASE_URL, nonce }: QueuedashHtmlOptions = {},
+) => {
+  const assets = escapeHtml(assetBaseUrl.replace(/\/+$/, ""));
+  const nonceAttribute = nonce ? ` nonce="${escapeHtml(nonce)}"` : "";
+  return /* HTML */ `<!DOCTYPE html>
     <html lang="en">
       <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <style>
+        <style${nonceAttribute}>
           html,
           body {
             margin: 0;
@@ -61,7 +84,7 @@ export const createQueuedashHtml = (
       </head>
       <body>
         <div id="root"></div>
-        <script>
+        <script${nonceAttribute}>
           window.__INITIAL_STATE__ = ${serializeInitialState({
             apiUrl: `${baseUrl}/trpc`,
             auth,
@@ -72,14 +95,15 @@ export const createQueuedashHtml = (
         <link
           data-queuedash-styles
           rel="stylesheet"
-          href="https://unpkg.com/@queuedash/ui@${version}/dist/styles.css"
+          href="${assets}/@queuedash/ui@${version}/dist/styles.css"${nonceAttribute}
         />
         <script
           type="module"
-          src="https://unpkg.com/@queuedash/client@${version}/dist/main.mjs"
+          src="${assets}/@queuedash/client@${version}/dist/main.mjs"${nonceAttribute}
         ></script>
       </body>
     </html>`;
+};
 
 /** The pathname beneath `baseUrl`, or undefined when it lies outside it. */
 const getPathBeneath = (
@@ -93,22 +117,39 @@ const getPathBeneath = (
     : undefined;
 };
 
+export type QueuedashFetchHandlerOptions = {
+  auth?: QueuedashAuthOptions;
+  baseUrl: string;
+  ctx: Context;
+  assetBaseUrl?: QueuedashHtmlOptions["assetBaseUrl"];
+};
+
+export type QueuedashFetchRequestOptions = {
+  nonce?: QueuedashHtmlOptions["nonce"];
+};
+
+export type QueuedashFetchHandler = (
+  request: Request,
+  options?: QueuedashFetchRequestOptions,
+) => Promise<Response>;
+
 /**
  * Serves the dashboard from Fetch API requests. The Hono and Elysia adapters
- * differ only in how they mount it.
+ * differ only in how they mount it, and frameworks without an adapter can
+ * call it directly.
  */
 export const createQueuedashFetchHandler = ({
   auth,
   baseUrl,
   ctx,
-}: {
-  auth?: QueuedashAuthOptions;
-  baseUrl: string;
-  ctx: Context;
-}): ((request: Request) => Promise<Response>) => {
+  assetBaseUrl,
+}: QueuedashFetchHandlerOptions): QueuedashFetchHandler => {
   const authMode = validateQueuedashAuthOptions(auth);
 
-  const handle = async (request: Request): Promise<Response> => {
+  const handle = async (
+    request: Request,
+    { nonce }: QueuedashFetchRequestOptions,
+  ): Promise<Response> => {
     const url = new URL(request.url);
     // The raw pathname, which is also what tRPC resolves procedures from.
     const path = getPathBeneath(url.pathname, baseUrl);
@@ -157,13 +198,14 @@ export const createQueuedashFetchHandler = ({
         baseUrl,
         ctx.ui,
         authMode === "session" ? { baseUrl: `${baseUrl}/auth` } : undefined,
+        { assetBaseUrl, nonce },
       ),
       { headers: { "Content-Type": "text/html; charset=utf-8" } },
     );
   };
 
-  return async (request) => {
-    const response = await handle(request);
+  return async (request, options = {}) => {
+    const response = await handle(request, options);
     // Elysia sends a HEAD response's body as given.
     return request.method === "HEAD"
       ? new Response(null, {

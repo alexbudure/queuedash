@@ -9,14 +9,16 @@ import {
   resolveQueuedashRequest,
   validateQueuedashAuthOptions,
 } from "./auth";
-import { createQueuedashHtml } from "./utils";
+import { createQueuedashHtml, type QueuedashHtmlOptions } from "./utils";
 
 export function createQueuedashExpressMiddleware({
   ctx,
   auth,
+  assetBaseUrl,
 }: {
   ctx: Context;
   auth?: QueuedashAuthOptions;
+  assetBaseUrl?: QueuedashHtmlOptions["assetBaseUrl"];
 }): Handler {
   const authMode = validateQueuedashAuthOptions(auth);
 
@@ -61,6 +63,7 @@ export function createQueuedashExpressMiddleware({
             authMode === "session"
               ? { baseUrl: `${req.baseUrl}/auth` }
               : undefined,
+            { assetBaseUrl },
           ),
         );
     } catch (error) {
