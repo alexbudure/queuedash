@@ -1,5 +1,13 @@
 # @queuedash/api
 
+## 4.3.0
+
+### Minor Changes
+
+- [#124](https://github.com/alexbudure/queuedash/pull/124) [`ac244a8`](https://github.com/alexbudure/queuedash/commit/ac244a869f04aceb45161254117d3e367b99ba69) Thanks [@runephilosof-abtion](https://github.com/runephilosof-abtion)! - Serve the dashboard from any framework that speaks Fetch API `Request`s, and keep a strict CSP. The page takes a per-request nonce, and the client and styles can load from your own domain instead of unpkg. `style-src` still needs `'unsafe-inline'`.
+
+  API: `createQueuedashFetchHandler` is exported, and `handle(request, { nonce })` puts the nonce on the page's scripts and styles. Every adapter takes `assetBaseUrl`.
+
 ## 4.2.2
 
 ### Patch Changes
