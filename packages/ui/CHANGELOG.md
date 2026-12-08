@@ -1,5 +1,7 @@
 # @queuedash/ui
 
+## 4.3.0
+
 ## 4.2.2
 
 ### Patch Changes
