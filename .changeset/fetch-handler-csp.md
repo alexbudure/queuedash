@@ -2,4 +2,6 @@
 "@queuedash/api": minor
 ---
 
-`createQueuedashFetchHandler` is now exported, so frameworks without a built-in adapter can serve the dashboard from a Fetch API `Request`. The dashboard page takes a per-request CSP `nonce`, which goes on its script and style tags, and every adapter takes an `assetBaseUrl` to load the client and styles from somewhere other than unpkg, such as your own domain.
+Serve the dashboard from any framework that speaks Fetch API `Request`s, and keep a strict CSP. The page takes a per-request nonce, and the client and styles can load from your own domain instead of unpkg. `style-src` still needs `'unsafe-inline'`.
+
+API: `createQueuedashFetchHandler` is exported, and `handle(request, { nonce })` puts the nonce on the page's scripts and styles. Every adapter takes `assetBaseUrl`.
