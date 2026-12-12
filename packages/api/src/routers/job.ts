@@ -138,6 +138,7 @@ const withRunAts = async (
   if (status !== "delayed" || !adapter.getRunAts || jobs.length === 0) {
     return jobs;
   }
+  if (jobs.every((job) => job.runAt !== undefined)) return jobs;
   const runAts = await adapter.getRunAts(jobs.map((job) => job.id));
   return jobs.map((job) => ({ ...job, runAt: runAts.get(job.id) ?? null }));
 };
@@ -289,8 +290,6 @@ const jobTypeScans = new Map<string, JobTypeScan>();
 
 // Find searches every queue at once, a few at a time.
 const FIND_CONCURRENCY = 4;
-// No queue gets less than this share of the scan limit, however many there are.
-const MIN_FIND_SCAN_PER_QUEUE = 100;
 // BullMQ's highest priority number (2^21); 0 means no priority.
 const MAX_JOB_PRIORITY = 2_097_152;
 // Statuses whose jobs haven't started, which a priority still orders.
@@ -386,27 +385,31 @@ const assertGroupFilterAllowed = (
   });
 };
 
-const getSearchText = (
+// Keep JSON keys inside payloads searchable, but omit the wrapper keys.
+// Otherwise a query like "name" matches every job, including in bulk actions.
+const matchesQuery = (
   job: AdaptedJob,
-  searchInData: boolean = true,
-): string => {
-  try {
-    return JSON.stringify(
-      {
-        id: job.id,
-        name: job.name,
-        groupId: job.groupId,
-        failedReason: job.failedReason,
-        ...(searchInData
-          ? { data: job.data, returnValue: job.returnValue }
-          : {}),
-      },
-      (_key, value) =>
-        typeof value === "bigint" ? value.toString() : (value as unknown),
-    ).toLocaleLowerCase();
-  } catch {
-    return `${job.id} ${job.name} ${job.groupId ?? ""}`.toLocaleLowerCase();
-  }
+  query: string,
+  searchInData = true,
+): boolean => {
+  if (
+    [job.id, job.name, job.groupId, job.failedReason].some((value) =>
+      value?.toLocaleLowerCase().includes(query),
+    )
+  )
+    return true;
+  if (!searchInData) return false;
+  return [job.data, job.returnValue].some((value) => {
+    try {
+      return JSON.stringify(value, (_key, item) =>
+        typeof item === "bigint" ? item.toString() : (item as unknown),
+      )
+        ?.toLocaleLowerCase()
+        .includes(query);
+    } catch {
+      return false;
+    }
+  });
 };
 
 // The signature of a job's failure as the viewer may see it. Only the reason
@@ -519,7 +522,10 @@ const scanJobsForStatus = async ({
         continue;
       }
 
-      for (const raw of page) {
+      for (const job of page) {
+        const raw = runAts
+          ? { ...job, runAt: runAts.get(job.id) ?? null }
+          : job;
         // Pages are read by offset from a live list: jobs added ahead of the
         // scan push rows it already read into the next page. Counted twice, a
         // list showed them twice and a bulk action failed the second time.
@@ -529,7 +535,7 @@ const scanJobsForStatus = async ({
         if (jobName && (raw.rawName ?? raw.name) !== jobName) continue;
         if (
           filtersByTime &&
-          !isInTimeRange(getJobTime(raw, status, runAts?.get(raw.id)), range)
+          !isInTimeRange(getJobTime(raw, status, raw.runAt), range)
         ) {
           continue;
         }
@@ -545,7 +551,7 @@ const scanJobsForStatus = async ({
         if (
           presented &&
           normalizedQuery &&
-          !getSearchText(presented, searchInData).includes(normalizedQuery)
+          !matchesQuery(presented, normalizedQuery, searchInData)
         ) {
           continue;
         }
@@ -698,6 +704,7 @@ const runFilteredJobAction = async ({
   maxScanned,
   privacy,
   query,
+  searchInData,
   range = {},
   status,
 }: {
@@ -710,6 +717,7 @@ const runFilteredJobAction = async ({
   maxScanned: number;
   privacy: InternalContext["privacy"];
   query?: string;
+  searchInData?: boolean;
   range?: JobTimeRange;
   status: JobListStatus;
 }) => {
@@ -721,6 +729,7 @@ const runFilteredJobAction = async ({
     maxScanned,
     privacy,
     query,
+    searchInData,
     range,
     status,
     window: await getFinishedWindow(adapter, status, range),
@@ -780,7 +789,10 @@ const searchQueueJobs = async ({
     start: 0,
     status,
     truncated: false,
-    scanToken: adapter.beginJobScan(status as never, maxScanned),
+    scanToken:
+      maxScanned > 0
+        ? adapter.beginJobScan(status as never, maxScanned)
+        : undefined,
   }));
   let scanned = 0;
   let slotsScanned = 0;
@@ -799,7 +811,7 @@ const searchQueueJobs = async ({
         (!normalizedExactStatus && statuses === undefined)
       ) {
         const presented = presentJob(exactJob, privacy);
-        if (getSearchText(presented).includes(normalizedQuery)) {
+        if (matchesQuery(presented, normalizedQuery)) {
           results.push({
             job: presented,
             status: normalizedExactStatus,
@@ -874,7 +886,7 @@ const searchQueueJobs = async ({
           if (roundSeen.has(rawJob.id)) continue;
 
           const job = presentJob(rawJob, privacy);
-          if (!getSearchText(job).includes(normalizedQuery)) continue;
+          if (!matchesQuery(job, normalizedQuery)) continue;
 
           roundMatches[index]?.push({
             job,
@@ -1077,6 +1089,7 @@ export const jobRouter = router({
         status: z.literal("delayed"),
         groupId: z.string().min(1).optional(),
         query: z.string().trim().min(1).max(200).optional(),
+        searchInData: z.boolean().default(true),
         name: JOB_NAME,
         ...TIME_RANGE_INPUT,
         maxScanned: z
@@ -1094,6 +1107,7 @@ export const jobRouter = router({
           status,
           groupId,
           query,
+          searchInData,
           name,
           from,
           to,
@@ -1131,6 +1145,7 @@ export const jobRouter = router({
           maxScanned: getEffectiveScanLimit(internalCtx, maxScanned),
           privacy: internalCtx.privacy,
           query,
+          searchInData,
           range: resolveTimeRange({ from, to, fromOffset, toOffset }),
           status,
         });
@@ -1193,6 +1208,7 @@ export const jobRouter = router({
         status: z.enum(JOB_STATUSES),
         groupId: z.string().min(1).optional(),
         query: z.string().trim().min(1).max(200).optional(),
+        searchInData: z.boolean().default(true),
         name: JOB_NAME,
         ...TIME_RANGE_INPUT,
         error: ERROR_FINGERPRINT.optional(),
@@ -1211,6 +1227,7 @@ export const jobRouter = router({
           status,
           groupId,
           query,
+          searchInData,
           error,
           name,
           from,
@@ -1245,6 +1262,7 @@ export const jobRouter = router({
           maxScanned: getEffectiveScanLimit(internalCtx, maxScanned),
           privacy: internalCtx.privacy,
           query,
+          searchInData,
           range: resolveTimeRange({ from, to, fromOffset, toOffset }),
           status,
         });
@@ -1283,6 +1301,7 @@ export const jobRouter = router({
         status: z.literal("failed"),
         groupId: z.string().min(1).optional(),
         query: z.string().trim().min(1).max(200).optional(),
+        searchInData: z.boolean().default(true),
         name: JOB_NAME,
         ...TIME_RANGE_INPUT,
         error: ERROR_FINGERPRINT.optional(),
@@ -1301,6 +1320,7 @@ export const jobRouter = router({
           status,
           groupId,
           query,
+          searchInData,
           error,
           name,
           from,
@@ -1335,6 +1355,7 @@ export const jobRouter = router({
           maxScanned: getEffectiveScanLimit(internalCtx, maxScanned),
           privacy: internalCtx.privacy,
           query,
+          searchInData,
           range: resolveTimeRange({ from, to, fromOffset, toOffset }),
           status,
         });
@@ -1798,13 +1819,9 @@ export const jobRouter = router({
         });
       }
       const { queues } = internalCtx;
-      const perQueue = Math.max(
-        MIN_FIND_SCAN_PER_QUEUE,
-        Math.floor(
-          getEffectiveScanLimit(internalCtx, MAX_JOB_SCAN_LIMIT) /
-            Math.max(1, queues.length),
-        ),
-      );
+      const budget = getEffectiveScanLimit(internalCtx, MAX_JOB_SCAN_LIMIT);
+      const perQueue = Math.floor(budget / Math.max(1, queues.length));
+      const remainder = budget % Math.max(1, queues.length);
 
       const searches: Array<
         Awaited<ReturnType<typeof searchQueueJobs>> & {
@@ -1815,11 +1832,11 @@ export const jobRouter = router({
         const batch = queues.slice(index, index + FIND_CONCURRENCY);
         searches.push(
           ...(await Promise.all(
-            batch.map(async (queue) => ({
+            batch.map(async (queue, offset) => ({
               queue,
               ...(await searchQueueJobs({
                 adapter: queue.adapter,
-                maxScanned: perQueue,
+                maxScanned: perQueue + (index + offset < remainder ? 1 : 0),
                 privacy: internalCtx.privacy,
                 query,
                 statuses: undefined,

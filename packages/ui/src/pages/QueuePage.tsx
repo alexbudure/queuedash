@@ -861,6 +861,11 @@ export const QueuePage = () => {
                     next.delete("group");
                     next.delete("job");
                     next.set("status", "failed");
+                    next.delete("name");
+                    writeDateRange(next, {
+                      from: { at: group.firstSeen },
+                      to: { at: group.lastSeen },
+                    });
                     next.set("error", group.fingerprint);
                   })
                 }
