@@ -19,11 +19,102 @@
 # Queuedash
 
 Queuedash is a self-hosted dashboard for Bull, BullMQ, Bee-Queue, and GroupMQ.
-Mount it in your Node.js app or [run it with Docker](#docker).
+Mount it in your Node.js app or run it with Docker.
 
-If a job fails, open it to see the payload, stack trace, and previous attempts.
-The Errors tab groups similar failures so you can retry a batch after deploying a
-fix. For a bad payload, you can edit and retry the original job in BullMQ.
+[Quick start](#quick-start) · [Integrations](#integrations) · [Docker](#docker)
+
+## What you can do
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/overview-dark.png">
+        <img src="assets/screenshots/overview-light.png" alt="The overview, listing every queue with its last hour as sparklines">
+      </picture>
+      <p>Compare backlogs and failures across queues.</p>
+    </td>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/errors-dark.png">
+        <img src="assets/screenshots/errors-light.png" alt="The Errors tab, grouping failed image jobs by their error and the code that threw it">
+      </picture>
+      <p>Group failures by error and the line that threw it.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/flow-dark.png">
+        <img src="assets/screenshots/flow-light.png" alt="A flow's jobs on one timeline across four queues, with the thumbnail child that failed">
+      </picture>
+      <p>See which job is holding up a BullMQ flow.</p>
+    </td>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/fix-dark.png">
+        <img src="assets/screenshots/fix-light.png" alt="A failed email's data being edited, with the added userName line marked and Save and retry, in a flow its parent is waiting on">
+      </picture>
+      <p>Edit a failed job’s payload and retry it in place.</p>
+    </td>
+  </tr>
+</table>
+
+<details>
+<summary>More screenshots</summary>
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/search-dark.png">
+        <img src="assets/screenshots/search-light.png" alt="Completed password-reset emails filtered to a half-hour window, with the date range picker open">
+      </picture>
+      <p>Filter jobs by text and date range.</p>
+    </td>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/bulk-dark.png">
+        <img src="assets/screenshots/bulk-light.png" alt="Four failed jobs selected, with Retry and Remove in the action bar">
+      </picture>
+      <p>Retry, promote, or remove matching jobs in bulk.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/queue-dark.png">
+        <img src="assets/screenshots/queue-light.png" alt="The Image processing queue, with its success rate, throughput, failures, run times, and workers above its jobs">
+      </picture>
+      <p>Check throughput, run times, and worker counts.</p>
+    </td>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/types-dark.png">
+        <img src="assets/screenshots/types-light.png" alt="The Job types tab, listing each image job with its runs, failure rate, p50 and p95 run times, and last run">
+      </picture>
+      <p>Compare failure rates by job type.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/schedulers-dark.png">
+        <img src="assets/screenshots/schedulers-light.png" alt="A BullMQ job scheduler open in the side panel">
+      </picture>
+      <p>Edit a BullMQ schedule and check its next run.</p>
+    </td>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/limits-dark.png">
+        <img src="assets/screenshots/limits-light.png" alt="The Workers panel while the queue is rate limited, with its concurrency and rate limit">
+      </picture>
+      <p>Set concurrency and rate limits across BullMQ workers.</p>
+    </td>
+  </tr>
+</table>
+
+</details>
 
 ## Quick start
 
@@ -104,31 +195,6 @@ Text search scans up to 5,000 jobs by default. Set `ctx.search.maxScanned`
 to lower the limit. Global search splits that budget across queues and looks
 up exact IDs separately. [Bulk actions](./packages/api/README.md#bounded-filtering-and-bulk-actions)
 on a filter also stop at the scan limit.
-
-<details>
-<summary>Screenshots</summary>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/overview-dark.png">
-  <img src="assets/screenshots/overview-light.png" alt="Queue overview with throughput and failures">
-</picture>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/errors-dark.png">
-  <img src="assets/screenshots/errors-light.png" alt="Failed jobs grouped by error and stack frame">
-</picture>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/flow-dark.png">
-  <img src="assets/screenshots/flow-light.png" alt="BullMQ flow timeline across four queues">
-</picture>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/fix-dark.png">
-  <img src="assets/screenshots/fix-light.png" alt="Editing a failed job before retrying it">
-</picture>
-
-</details>
 
 ## Access and privacy
 
