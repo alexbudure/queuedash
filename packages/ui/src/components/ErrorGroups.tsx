@@ -1,4 +1,3 @@
-import { keepPreviousData } from "@tanstack/react-query";
 import { clsx } from "clsx";
 import { RotateCw, Trash2, X } from "lucide-react";
 import type { KeyboardEvent, ReactNode } from "react";
@@ -261,7 +260,6 @@ export const ErrorGroups = ({
               ERROR_GROUPS_MIN_REFRESH_MS,
             ),
       retry: NUM_OF_RETRIES,
-      placeholderData: keepPreviousData,
     },
   );
 
@@ -556,6 +554,8 @@ export const ErrorGroups = ({
                                   queueName,
                                   status: "failed",
                                   error: group.fingerprint,
+                                  from: group.firstSeen,
+                                  to: group.lastSeen,
                                 })
                               }
                             />
@@ -586,6 +586,8 @@ export const ErrorGroups = ({
                                   queueName,
                                   status: "failed",
                                   error: group.fingerprint,
+                                  from: group.firstSeen,
+                                  to: group.lastSeen,
                                 })
                               }
                             />

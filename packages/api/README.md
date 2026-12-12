@@ -486,8 +486,13 @@ const ctx: Context = {
 };
 ```
 
-Job search is scoped to one queue, searches only server-presented data, and
-accepts a hard server cap from 25 to 5,000 jobs per request.
+Set `maxScanned` between 25 and 5,000. `job.search` scans one queue.
+`job.find` splits the budget across visible queues and checks each queue for an
+exact ID separately. If there are more queues than slots, later queues get
+only the ID lookup. Both searches use the data left after redaction.
+
+Pass `searchInData: false` to the list and its corresponding bulk action to
+exclude payloads and return values from text matches.
 
 ## Queue capabilities
 
