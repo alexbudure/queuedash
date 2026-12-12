@@ -1,5 +1,11 @@
 # @queuedash/client
 
+## 4.3.1
+
+### Patch Changes
+
+- [#126](https://github.com/alexbudure/queuedash/pull/126) [`519e073`](https://github.com/alexbudure/queuedash/commit/519e0733ec75afedc615df658a1b46c2f09f0088) Thanks [@alexbudure](https://github.com/alexbudure)! - Keep error group actions within the displayed failure dates. Respect the global search budget and the data search setting on bulk actions, avoid matching internal field labels, and reuse delayed job due times.
+
 ## 4.3.0
 
 ## 4.2.2
