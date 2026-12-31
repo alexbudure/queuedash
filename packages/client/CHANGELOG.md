@@ -1,5 +1,11 @@
 # @queuedash/client
 
+## 4.4.0
+
+### Minor Changes
+
+- [`30b9618`](https://github.com/alexbudure/queuedash/commit/30b9618c7926b3a2ef861852e88769e50be706ed) Thanks [@alexbudure](https://github.com/alexbudure)! - Mount QueueDash in a Rust application with the new [Axum adapter](https://github.com/alexbudure/queuedash/tree/main/packages/axum). It serves the existing dashboard and handles BullMQ 5 and 6 queues without a Node.js server. The Rust crate is available from the Git repository.
+
 ## 4.3.1
 
 ### Patch Changes
