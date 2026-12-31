@@ -52,6 +52,10 @@ listener, TLS, access middleware and shutdown. See the
   [API guide](../api/README.md). For example, start with
   `.access(serde_json::json!({"default":"read-only"}))?`.
   The host must decide which authenticated principals can reach this router.
+- Use `.lazy_queues(...)` with an async factory that returns a result containing
+  a vector of entries to defer opening connections until the first authenticated
+  RPC. Successful initialization is shared. A subsequent request can retry a
+  failed or cancelled initialization.
 - `Dashboard::discovery` takes a `Discovery::new(redis_client, resolver)`.
   The resolver maps an allowed name to an existing `Option<Entry>` with a
   matching prefix. Discovery scans metadata, caches matches, and gives static
@@ -66,7 +70,7 @@ listener, TLS, access middleware and shutdown. See the
 The integration targets BullMQ and the bundled client protocol. It covers
 queue controls, workers, metrics, jobs, logs, filters, bulk actions, schedulers,
 flows, settings and permissions. Other queue backends have separate adapters.
-Batches are limited to 64 operations and request bodies to 2 MiB. Scans default
+Batches are limited to 64 operations and request bodies default to 2 MiB (configurable via `.max_body_bytes(...)`). Scans default
 to 5,000 jobs and can be reduced with `.max_scanned(...)`. Backend failures are
 sanitized before reaching the browser.
 

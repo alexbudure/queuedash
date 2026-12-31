@@ -160,3 +160,53 @@ fn invalid_configuration_cannot_silently_grant_write_or_disclosure() {
             .is_ok()
     );
 }
+
+#[tokio::test]
+async fn lazy_access_checks_credentials_and_body_before_opening_and_retries_once() {
+    use std::sync::{
+        Arc,
+        atomic::{AtomicUsize, Ordering},
+    };
+    let calls = Arc::new(AtomicUsize::new(0));
+    let count = calls.clone();
+    let app = Dashboard::new("/jobs", Auth::basic("a", "b").unwrap())
+        .unwrap()
+        .max_body_bytes(2)
+        .lazy_queues(move || {
+            let n = count.fetch_add(1, Ordering::SeqCst);
+            async move {
+                tokio::task::yield_now().await;
+                if n == 0 {
+                    Err("private connection detail")
+                } else {
+                    Ok(vec![])
+                }
+            }
+        })
+        .router();
+    let path = "/jobs/trpc/queue.list";
+    assert_eq!(send(&app, get(path)).await.status(), 401);
+    let post = Request::post("/jobs/trpc/queue.pauseAll")
+        .header(header::AUTHORIZATION, "Basic YTpi")
+        .header(header::CONTENT_TYPE, "application/json")
+        .body(Body::from("null"))
+        .unwrap();
+    assert_eq!(send(&app, post).await.status(), 413);
+    assert_eq!(calls.load(Ordering::SeqCst), 0);
+    let read = || {
+        send(
+            &app,
+            Request::get(path)
+                .header(header::AUTHORIZATION, "Basic YTpi")
+                .body(Body::empty())
+                .unwrap(),
+        )
+    };
+    let failed = read().await;
+    assert_eq!(failed.status(), 503);
+    assert!(!text(failed).await.contains("private connection detail"));
+    let (a, b) = tokio::join!(read(), read());
+    assert_eq!(a.status(), 200);
+    assert_eq!(b.status(), 200);
+    assert_eq!(calls.load(Ordering::SeqCst), 2);
+}

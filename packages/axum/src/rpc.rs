@@ -134,7 +134,7 @@ pub(crate) async fn serve(d: Arc<Dashboard>, paths: String, request: Request) ->
         return r;
     }
     let bytes = if method == Method::POST {
-        match to_bytes(request.into_body(), 2 * 1024 * 1024).await {
+        match to_bytes(request.into_body(), d.max_body_bytes).await {
             Ok(bytes) => Some(bytes),
             Err(_) => return response(413, failure(Error::new(413, "Request too large"), None)),
         }
@@ -145,6 +145,10 @@ pub(crate) async fn serve(d: Arc<Dashboard>, paths: String, request: Request) ->
         .as_deref()
         .map(serde_json::from_slice::<Value>)
         .transpose();
+    let d = match d.initialized().await {
+        Ok(d) => d,
+        Err(error) => return response(error.status, failure(error, None)),
+    };
     let d = match &d.discovery {
         Some(discovery) => discovery.snapshot(&d).await,
         None => d,

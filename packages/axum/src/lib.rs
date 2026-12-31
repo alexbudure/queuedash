@@ -104,6 +104,13 @@ impl Entry {
     }
 }
 
+type LoadEntries =
+    dyn Fn() -> futures::future::BoxFuture<'static, Result<Vec<Entry>>> + Send + Sync;
+struct LazyQueues {
+    load: Box<LoadEntries>,
+    ready: tokio::sync::OnceCell<Vec<Entry>>,
+}
+
 /// Configure once, then merge the returned router into the host application.
 #[derive(Clone)]
 pub struct Dashboard {
@@ -117,6 +124,8 @@ pub struct Dashboard {
     ui: Value,
     discovery: Option<Arc<Discovery>>,
     discovery_status: Value,
+    lazy: Option<Arc<LazyQueues>>,
+    max_body_bytes: usize,
     max_scanned: usize,
     cache: job::Cache,
 }
@@ -143,6 +152,8 @@ impl Dashboard {
             ui: Value::Null,
             discovery: None,
             discovery_status: json!({"discoveredCount":0,"enabled":false,"healthy":true,"truncated":false,"prefix":"bull","refreshIntervalMs":30000,"maxQueues":100}),
+            lazy: None,
+            max_body_bytes: 2 * 1024 * 1024,
             max_scanned: 5000,
             cache: Default::default(),
         })
@@ -159,6 +170,42 @@ impl Dashboard {
     pub fn queue(mut self, entry: Entry) -> Result<Self> {
         self.insert(entry)?;
         Ok(self)
+    }
+    /// Obtain additional handles on the first authenticated RPC. Concurrent
+    /// requests share initialization. Failures and cancellations are retryable.
+    pub fn lazy_queues<F, Fut, E>(mut self, load: F) -> Self
+    where
+        F: Fn() -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = std::result::Result<Vec<Entry>, E>> + Send + 'static,
+    {
+        self.lazy = Some(Arc::new(LazyQueues {
+            load: Box::new(move || {
+                let entries = load();
+                Box::pin(async move {
+                    entries
+                        .await
+                        .map_err(|_| Error::new(503, "Queues unavailable"))
+                })
+            }),
+            ready: Default::default(),
+        }));
+        self
+    }
+    async fn initialized(self: Arc<Self>) -> Result<Arc<Self>> {
+        let Some(lazy) = &self.lazy else {
+            return Ok(self);
+        };
+        let entries = lazy.ready.get_or_try_init(|| (lazy.load)()).await?;
+        let mut snapshot = (*self).clone();
+        for entry in entries {
+            snapshot.insert(entry.clone())?;
+        }
+        Ok(Arc::new(snapshot))
+    }
+    /// Limit JSON request bodies before parsing. The default is 2 MiB.
+    pub fn max_body_bytes(mut self, bytes: usize) -> Self {
+        self.max_body_bytes = bytes;
+        self
     }
     pub fn discovery(mut self, discovery: Discovery) -> Self {
         self.discovery = Some(Arc::new(discovery));
