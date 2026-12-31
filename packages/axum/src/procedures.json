@@ -1,0 +1,1409 @@
+{
+  "flow.links": {
+    "type": "query",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        },
+        "jobId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "queueName",
+        "jobId"
+      ]
+    }
+  },
+  "flow.tree": {
+    "type": "query",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        },
+        "jobId": {
+          "type": "string"
+        },
+        "childLimits": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          }
+        }
+      },
+      "required": [
+        "queueName",
+        "jobId"
+      ]
+    }
+  },
+  "job.retry": {
+    "type": "mutation",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        },
+        "jobId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "queueName",
+        "jobId"
+      ]
+    }
+  },
+  "job.discard": {
+    "type": "mutation",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        },
+        "jobId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "queueName",
+        "jobId"
+      ]
+    }
+  },
+  "job.rerun": {
+    "type": "mutation",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        },
+        "jobId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "queueName",
+        "jobId"
+      ]
+    }
+  },
+  "job.promote": {
+    "type": "mutation",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        },
+        "jobId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "queueName",
+        "jobId"
+      ]
+    }
+  },
+  "job.bulkPromoteByFilter": {
+    "type": "mutation",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "const": "delayed"
+        },
+        "groupId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "searchInData": {
+          "default": true,
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "from": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "to": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "fromOffset": {
+          "type": "integer",
+          "minimum": -31622400000,
+          "maximum": 31622400000
+        },
+        "toOffset": {
+          "type": "integer",
+          "minimum": -31622400000,
+          "maximum": 31622400000
+        },
+        "maxScanned": {
+          "default": 5000,
+          "type": "integer",
+          "minimum": 25,
+          "maximum": 5000
+        }
+      },
+      "required": [
+        "queueName",
+        "status"
+      ]
+    }
+  },
+  "job.remove": {
+    "type": "mutation",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        },
+        "jobId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "queueName",
+        "jobId"
+      ]
+    }
+  },
+  "job.bulkRemove": {
+    "type": "mutation",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        },
+        "jobIds": {
+          "maxItems": 1000,
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "queueName",
+        "jobIds"
+      ]
+    }
+  },
+  "job.bulkRemoveByFilter": {
+    "type": "mutation",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "failed",
+            "delayed",
+            "active",
+            "prioritized",
+            "waiting",
+            "waiting-children",
+            "paused"
+          ]
+        },
+        "groupId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "searchInData": {
+          "default": true,
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "from": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "to": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "fromOffset": {
+          "type": "integer",
+          "minimum": -31622400000,
+          "maximum": 31622400000
+        },
+        "toOffset": {
+          "type": "integer",
+          "minimum": -31622400000,
+          "maximum": 31622400000
+        },
+        "error": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$"
+        },
+        "maxScanned": {
+          "default": 5000,
+          "type": "integer",
+          "minimum": 25,
+          "maximum": 5000
+        }
+      },
+      "required": [
+        "queueName",
+        "status"
+      ]
+    }
+  },
+  "job.bulkRetry": {
+    "type": "mutation",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        },
+        "jobIds": {
+          "maxItems": 1000,
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "queueName",
+        "jobIds"
+      ]
+    }
+  },
+  "job.bulkRetryByFilter": {
+    "type": "mutation",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "const": "failed"
+        },
+        "groupId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "searchInData": {
+          "default": true,
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "from": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "to": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "fromOffset": {
+          "type": "integer",
+          "minimum": -31622400000,
+          "maximum": 31622400000
+        },
+        "toOffset": {
+          "type": "integer",
+          "minimum": -31622400000,
+          "maximum": 31622400000
+        },
+        "error": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$"
+        },
+        "maxScanned": {
+          "default": 5000,
+          "type": "integer",
+          "minimum": 25,
+          "maximum": 5000
+        }
+      },
+      "required": [
+        "queueName",
+        "status"
+      ]
+    }
+  },
+  "job.bulkRemoveByGroup": {
+    "type": "mutation",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        },
+        "groupId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "maxScanned": {
+          "default": 5000,
+          "type": "integer",
+          "minimum": 25,
+          "maximum": 5000
+        }
+      },
+      "required": [
+        "queueName",
+        "groupId"
+      ]
+    }
+  },
+  "job.byId": {
+    "type": "query",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        },
+        "jobId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "queueName",
+        "jobId"
+      ]
+    }
+  },
+  "job.logs": {
+    "type": "query",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        },
+        "jobId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "queueName",
+        "jobId"
+      ]
+    }
+  },
+  "job.search": {
+    "type": "query",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        },
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "statuses": {
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "completed",
+              "failed",
+              "delayed",
+              "active",
+              "prioritized",
+              "waiting",
+              "waiting-children",
+              "paused"
+            ]
+          }
+        },
+        "limit": {
+          "default": 25,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "maxScanned": {
+          "default": 500,
+          "type": "integer",
+          "minimum": 25,
+          "maximum": 5000
+        }
+      },
+      "required": [
+        "queueName",
+        "query"
+      ]
+    }
+  },
+  "job.updateData": {
+    "type": "mutation",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        },
+        "jobId": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": {}
+        },
+        "retry": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "queueName",
+        "jobId",
+        "data"
+      ]
+    }
+  },
+  "job.changeDelay": {
+    "type": "mutation",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        },
+        "jobId": {
+          "type": "string"
+        },
+        "runAt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "queueName",
+        "jobId",
+        "runAt"
+      ]
+    }
+  },
+  "job.changePriority": {
+    "type": "mutation",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        },
+        "jobId": {
+          "type": "string"
+        },
+        "priority": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2097152
+        }
+      },
+      "required": [
+        "queueName",
+        "jobId",
+        "priority"
+      ]
+    }
+  },
+  "job.removeDeduplication": {
+    "type": "mutation",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        },
+        "jobId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "queueName",
+        "jobId"
+      ]
+    }
+  },
+  "job.types": {
+    "type": "query",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        },
+        "minutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10080
+        }
+      },
+      "required": [
+        "queueName",
+        "minutes"
+      ]
+    }
+  },
+  "job.find": {
+    "type": "query",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "limit": {
+          "default": 20,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        }
+      },
+      "required": [
+        "query"
+      ]
+    }
+  },
+  "job.errorGroups": {
+    "type": "query",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        },
+        "range": {
+          "default": "24h",
+          "type": "string",
+          "enum": [
+            "1h",
+            "24h",
+            "7d",
+            "all"
+          ]
+        }
+      },
+      "required": [
+        "queueName"
+      ]
+    }
+  },
+  "job.runTimes": {
+    "type": "query",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        },
+        "minutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10080
+        }
+      },
+      "required": [
+        "queueName",
+        "minutes"
+      ]
+    }
+  },
+  "job.list": {
+    "type": "query",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        },
+        "cursor": {
+          "default": 0,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "failed",
+            "delayed",
+            "active",
+            "prioritized",
+            "waiting",
+            "waiting-children",
+            "paused"
+          ]
+        },
+        "groupId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "from": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "to": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "fromOffset": {
+          "type": "integer",
+          "minimum": -31622400000,
+          "maximum": 31622400000
+        },
+        "toOffset": {
+          "type": "integer",
+          "minimum": -31622400000,
+          "maximum": 31622400000
+        },
+        "error": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$"
+        },
+        "searchInData": {
+          "default": true,
+          "type": "boolean"
+        },
+        "scanLimit": {
+          "default": 5000,
+          "type": "integer",
+          "minimum": 25,
+          "maximum": 5000
+        },
+        "sort": {
+          "default": "queue",
+          "type": "string",
+          "enum": [
+            "queue",
+            "newest",
+            "oldest"
+          ]
+        }
+      },
+      "required": [
+        "queueName",
+        "limit",
+        "status"
+      ]
+    }
+  },
+  "queue.clean": {
+    "type": "mutation",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "queueName",
+        "status"
+      ]
+    }
+  },
+  "queue.empty": {
+    "type": "mutation",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "queueName"
+      ]
+    }
+  },
+  "queue.pause": {
+    "type": "mutation",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "queueName"
+      ]
+    }
+  },
+  "queue.pauseAll": {
+    "type": "mutation",
+    "schema": null
+  },
+  "queue.resume": {
+    "type": "mutation",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "queueName"
+      ]
+    }
+  },
+  "queue.resumeAll": {
+    "type": "mutation",
+    "schema": null
+  },
+  "queue.addJob": {
+    "type": "mutation",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "data": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": {}
+        },
+        "opts": {}
+      },
+      "required": [
+        "queueName",
+        "data"
+      ]
+    }
+  },
+  "queue.addJobScheduler": {
+    "type": "mutation",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        },
+        "template": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "data": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            },
+            "opts": {
+              "type": "object",
+              "properties": {
+                "attempts": {},
+                "backoff": {},
+                "continueParentOnFailure": {
+                  "type": "boolean"
+                },
+                "failParentOnFailure": {
+                  "type": "boolean"
+                },
+                "ignoreDependencyOnFailure": {
+                  "type": "boolean"
+                },
+                "keepLogs": {},
+                "lifo": {},
+                "priority": {},
+                "removeDependencyOnFailure": {
+                  "type": "boolean"
+                },
+                "removeOnComplete": {},
+                "removeOnFail": {},
+                "sizeLimit": {},
+                "stackTraceLimit": {},
+                "telemetry": {
+                  "type": "object",
+                  "properties": {
+                    "metadata": {
+                      "type": "string"
+                    },
+                    "omitContext": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "timestamp": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        "opts": {
+          "type": "object",
+          "properties": {
+            "pattern": {
+              "type": "string",
+              "minLength": 1
+            },
+            "every": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "tz": {
+              "type": "string",
+              "minLength": 1
+            },
+            "limit": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "startDate": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {}
+              ]
+            },
+            "endDate": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {}
+              ]
+            },
+            "offset": {
+              "type": "number"
+            },
+            "immediately": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "queueName",
+        "template",
+        "opts"
+      ]
+    }
+  },
+  "queue.byName": {
+    "type": "query",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "queueName"
+      ]
+    }
+  },
+  "queue.list": {
+    "type": "query",
+    "schema": null
+  },
+  "queue.metrics": {
+    "type": "query",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "failed"
+          ]
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "end": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "queueName",
+        "type",
+        "start",
+        "end"
+      ]
+    }
+  },
+  "queue.groups": {
+    "type": "query",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "queueName"
+      ]
+    }
+  },
+  "queue.workers": {
+    "type": "query",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "queueName"
+      ]
+    }
+  },
+  "queue.limits": {
+    "type": "query",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "queueName"
+      ]
+    }
+  },
+  "queue.setConcurrency": {
+    "type": "mutation",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        },
+        "concurrency": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "queueName",
+        "concurrency"
+      ]
+    }
+  },
+  "queue.setRateLimit": {
+    "type": "mutation",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        },
+        "limit": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "max": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000000
+                },
+                "duration": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 86400000
+                }
+              },
+              "required": [
+                "max",
+                "duration"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "queueName",
+        "limit"
+      ]
+    }
+  },
+  "queue.clearRateLimit": {
+    "type": "mutation",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "queueName"
+      ]
+    }
+  },
+  "scheduler.list": {
+    "type": "query",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "queueName"
+      ]
+    }
+  },
+  "scheduler.add": {
+    "type": "mutation",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        },
+        "jobName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "data": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        },
+        "pattern": {
+          "type": "string",
+          "minLength": 1
+        },
+        "every": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "tz": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "queueName",
+        "jobName",
+        "data"
+      ]
+    }
+  },
+  "scheduler.update": {
+    "type": "mutation",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "template": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "data": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            },
+            "opts": {
+              "type": "object",
+              "properties": {
+                "attempts": {},
+                "backoff": {},
+                "continueParentOnFailure": {
+                  "type": "boolean"
+                },
+                "failParentOnFailure": {
+                  "type": "boolean"
+                },
+                "ignoreDependencyOnFailure": {
+                  "type": "boolean"
+                },
+                "keepLogs": {},
+                "lifo": {},
+                "priority": {},
+                "removeDependencyOnFailure": {
+                  "type": "boolean"
+                },
+                "removeOnComplete": {},
+                "removeOnFail": {},
+                "sizeLimit": {},
+                "stackTraceLimit": {},
+                "telemetry": {
+                  "type": "object",
+                  "properties": {
+                    "metadata": {
+                      "type": "string"
+                    },
+                    "omitContext": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "timestamp": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "data"
+          ],
+          "additionalProperties": false
+        },
+        "opts": {
+          "type": "object",
+          "properties": {
+            "pattern": {
+              "type": "string",
+              "minLength": 1
+            },
+            "every": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "tz": {
+              "type": "string",
+              "minLength": 1
+            },
+            "limit": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "startDate": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {}
+              ]
+            },
+            "endDate": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {}
+              ]
+            },
+            "offset": {
+              "type": "number"
+            },
+            "immediately": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "queueName",
+        "key",
+        "template",
+        "opts"
+      ]
+    }
+  },
+  "scheduler.remove": {
+    "type": "mutation",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        },
+        "jobSchedulerId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "queueName",
+        "jobSchedulerId"
+      ]
+    }
+  },
+  "scheduler.bulkRemove": {
+    "type": "mutation",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "queueName": {
+          "type": "string"
+        },
+        "jobSchedulerIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "queueName",
+        "jobSchedulerIds"
+      ]
+    }
+  },
+  "settings.get": {
+    "type": "query",
+    "schema": null
+  }
+}

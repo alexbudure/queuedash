@@ -160,6 +160,7 @@ routes behind your existing auth middleware.
 
 | Framework    | Use                                               | Example                                                       |
 | ------------ | ------------------------------------------------- | ------------------------------------------------------------- |
+| Rust / Axum  | `Dashboard::router()`                             | [Axum](./packages/axum/README.md)                             |
 | Express      | `createQueuedashExpressMiddleware`                | [Express](./examples/with-express)                            |
 | Fastify      | `fastifyQueuedashPlugin`                          | [Fastify](./examples/with-fastify)                            |
 | Hono         | `createHonoAdapter`                               | [Hono](./examples/with-hono)                                  |
@@ -276,6 +277,7 @@ The image includes BullMQ 6, Bull, and Bee-Queue. BullMQ accepts
 
 ## Packages
 
+- [queuedash-axum](./packages/axum/README.md) mounts the BullMQ dashboard in a Rust server.
 - [@queuedash/api](./packages/api/README.md) covers server setup, queue adapters, and configuration.
 - [@queuedash/ui](./packages/ui/README.md) exports the React dashboard.
 - [@queuedash/client](./packages/client/README.md) is the browser bundle loaded by the server adapters.
