@@ -17,7 +17,7 @@ use serde_json::{Value, json};
 use std::{collections::HashMap, fmt, sync::Arc};
 
 /// The protocol, JS bundle and stylesheet belong to the same release.
-pub const UI_VERSION: &str = "4.3.1";
+pub const UI_VERSION: &str = "4.4.0";
 
 #[derive(Clone, Debug)]
 pub struct Error {
