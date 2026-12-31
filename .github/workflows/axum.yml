@@ -1,0 +1,68 @@
+name: Axum
+on:
+  push:
+    branches: [main]
+    paths: &inputs
+      - ".github/workflows/axum.yml"
+      - "packages/axum/**"
+      - "packages/api/**"
+      - "packages/client/**"
+      - "packages/ui/**"
+      - "pnpm-lock.yaml"
+  pull_request:
+    paths: *inputs
+
+permissions:
+  contents: read
+
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+      - name: Set up Rust and Redis
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
+          rustup component add clippy rustfmt
+          sudo apt-get update
+          sudo apt-get install -y redis-server
+      - name: Build the reference server and web client
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm --filter @queuedash/api exec vite build
+          pnpm --filter @queuedash/ui run build
+          pnpm --filter @queuedash/client run build
+      - name: Check generated contracts and BullMQ scripts
+        working-directory: packages/axum
+        run: |
+          node tests/generate.mjs
+          node src/job/vendor.mjs
+          node src/scheduler/vendor.mjs
+          git diff --exit-code -- src
+      - name: Check Rust and exercise isolated Redis
+        working-directory: packages/axum
+        run: |
+          cargo fmt --all --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
+          node tests/redis.mjs
+          cargo build --locked --examples
+      - name: Compare HTTP and Redis behavior with the Fetch handler
+        working-directory: packages/axum
+        env:
+          NODE_ENV: production
+        run: |
+          BULLMQ_MAJOR=5 node tests/compare.mjs
+          BULLMQ_MAJOR=6 node tests/compare.mjs
+      - name: Exercise the built dashboard in Chromium
+        working-directory: packages/axum
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" playwright@1.66.1
+          "$RUNNER_TEMP/browser/node_modules/.bin/playwright" install --with-deps chromium
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" node tests/browser.mjs

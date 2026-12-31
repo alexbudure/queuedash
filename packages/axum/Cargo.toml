@@ -1,0 +1,31 @@
+[package]
+name = "queuedash-axum"
+version = "0.1.0"
+edition = "2024"
+exclude = ["tests/*.mjs", "src/*/vendor.mjs", "examples/conformance.rs"]
+license = "MIT"
+repository = "https://github.com/alexbudure/queuedash"
+description = "Mount the QueueDash UI and its BullMQ API in an Axum application"
+
+[dependencies]
+axum = "0.8"
+base64 = "0.22"
+bullmq = { package = "bullmq-official", version = "1.5.4" }
+chrono = "0.4"
+futures = "0.3"
+hmac = "0.12"
+rand = "0.9"
+md-5 = "0.10"
+rmp-serde = "1.3"
+redis = { version = "1.8.3", features = ["tokio-comp", "connection-manager"] }
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.10"
+subtle = "2"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time", "sync", "net"] }
+url = "2"
+uuid = { version = "1", features = ["v4"] }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
